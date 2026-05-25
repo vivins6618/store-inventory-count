@@ -1,0 +1,10 @@
+{
+  "name": "store-inventory-count",
+  "private": true,
+  "scripts": {
+    "build": "esbuild js/app.js --bundle --format=iife --outfile=js/bundle.js --target=chrome61 --charset=utf8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

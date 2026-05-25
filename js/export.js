@@ -149,10 +149,10 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    const resolved = src.startsWith('http') ? src : new URL(src, window.location.href).href;
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = src;
+    img.src = resolved;
   });
 }
 

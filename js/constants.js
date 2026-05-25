@@ -2,7 +2,7 @@ export const STORAGE_KEY = 'store-inventory-records';
 
 export const DEFAULT_STORE = '北辰店';
 export const STORES = [DEFAULT_STORE];
-export const LOGO_PATH = '/vivins-logo.png';
+export const LOGO_PATH = 'vivins-logo.png';
 
 export const AREAS = [
   { key: 'A', label: 'A区' },

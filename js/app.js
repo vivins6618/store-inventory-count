@@ -148,7 +148,13 @@ function bindEvents() {
   $$('.stat-card[data-scroll]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.scroll);
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target && target.scrollIntoView) {
+        try {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch {
+          target.scrollIntoView(true);
+        }
+      }
     });
   });
 }
