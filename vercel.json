@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "name": "store-inventory-count",
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F9F6F1" />
+  <title>VIVINS · 库存盘点</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo-wrapper">
+        <img src="/vivins-logo.png" alt="VIVINS" class="logo" />
+      </div>
+      <nav class="nav-bar" role="tablist">
+        <button type="button" class="nav-tab active" data-view="daily">今日盘点</button>
+        <button type="button" class="nav-tab" data-view="admin">记录管理</button>
+      </nav>
+      <div class="header-divider" aria-hidden="true"></div>
+    </header>
+
+    <main class="main">
+      <section id="view-daily" class="view active">
+        <div class="status-bar" id="status-bar"></div>
+
+        <form id="inventory-form" class="form" novalidate>
+          <div class="daily-layout">
+            <article class="card card-basic">
+              <h2 class="card-title">基本信息</h2>
+              <div class="form-grid form-grid-single">
+                <label class="field">
+                  <span class="label">盘点日期</span>
+                  <input type="date" id="field-date" name="date" required />
+                </label>
+                <label class="field">
+                  <span class="label">门店</span>
+                  <input type="text" id="field-store-display" value="北辰店" readonly class="readonly-field" />
+                  <input type="hidden" id="field-store" name="store" value="北辰店" />
+                </label>
+                <label class="field">
+                  <span class="label">班次</span>
+                  <select id="field-shift" name="shift" required>
+                    <option value="">请选择班次</option>
+                    <option value="早班">早班</option>
+                    <option value="晚班">晚班</option>
+                    <option value="全天">全天</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">盘点人</span>
+                  <input type="text" id="field-counter" name="counter" placeholder="填写盘点人姓名" required />
+                </label>
+                <label class="field">
+                  <span class="label">复核人</span>
+                  <input type="text" id="field-reviewer" name="reviewer" placeholder="填写复核人姓名" required />
+                </label>
+              </div>
+            </article>
+
+            <article class="card card-inventory">
+              <h2 class="card-title">区域统计</h2>
+              <div class="area-grid" id="area-grid"></div>
+              <div class="summary-panel" id="summary-panel">
+                <div class="summary-item">
+                  <span class="summary-label">实盘总数</span>
+                  <strong class="summary-value" id="actual-total">0</strong>
+                </div>
+                <div class="summary-item highlight">
+                  <span class="summary-label">系统应有</span>
+                  <strong class="summary-value" id="system-expected">0</strong>
+                </div>
+                <div class="summary-item" id="variance-wrap">
+                  <span class="summary-label">差异</span>
+                  <strong class="summary-value" id="variance">0</strong>
+                </div>
+              </div>
+              <label class="field field-inline">
+                <span class="label">昨日确认库存（基准）</span>
+                <input type="number" id="field-baseline" min="0" step="1" placeholder="无历史记录时手动填写" />
+                <span class="hint">系统应有 = 昨日库存 + 今日新增 − 今日减少</span>
+              </label>
+            </article>
+          </div>
+
+          <div class="stat-cards">
+            <button type="button" class="stat-card" data-scroll="section-new">
+              <span class="stat-card-title">今日新增</span>
+              <span class="stat-card-count" id="stat-new-count">0 条</span>
+              <span class="stat-card-hint" id="stat-new-hint">无</span>
+            </button>
+            <button type="button" class="stat-card" data-scroll="section-reduced">
+              <span class="stat-card-title">今日减少</span>
+              <span class="stat-card-count" id="stat-reduced-count">0 条</span>
+              <span class="stat-card-hint" id="stat-reduced-hint">无</span>
+            </button>
+            <button type="button" class="stat-card" data-scroll="exceptions-card">
+              <span class="stat-card-title">异常记录</span>
+              <span class="stat-card-count" id="stat-exceptions-count">0 条</span>
+              <span class="stat-card-hint" id="stat-exceptions-hint">无</span>
+            </button>
+          </div>
+
+          <article class="card" id="section-new">
+            <div class="card-header-row">
+              <h2 class="card-title">今日新增商品</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-new">+ 添加</button>
+            </div>
+            <div id="new-products-list" class="dynamic-list"></div>
+            <p class="empty-hint" id="new-empty">暂无新增记录，点击「添加」录入</p>
+          </article>
+
+          <article class="card" id="section-reduced">
+            <div class="card-header-row">
+              <h2 class="card-title">今日减少商品</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-reduced">+ 添加</button>
+            </div>
+            <div id="reduced-products-list" class="dynamic-list"></div>
+            <p class="empty-hint" id="reduced-empty">暂无减少记录，点击「添加」录入</p>
+          </article>
+
+          <article class="card card-warning" id="exceptions-card">
+            <div class="card-header-row">
+              <h2 class="card-title">异常记录</h2>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-add-exception">+ 添加</button>
+            </div>
+            <p class="card-desc" id="exceptions-desc">实盘与系统数量一致，无需填写异常</p>
+            <div id="exceptions-list" class="dynamic-list hidden"></div>
+          </article>
+
+          <div class="form-footer">
+            <div class="submit-info" id="submit-info">
+              <p>填写完成后，由盘点人提交，复核人确认后锁定记录。</p>
+            </div>
+            <div class="submit-actions" id="submit-actions">
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-save-draft">暂存</button>
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-export-daily-png">下载今日长图</button>
+              <button type="button" class="btn btn-primary btn-lg" id="btn-submit">提交盘点</button>
+              <button type="button" class="btn btn-primary btn-lg hidden" id="btn-confirm">复核人确认锁定</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-admin" class="view">
+        <article class="card admin-card">
+          <div class="filter-bar">
+            <label class="field field-compact">
+              <span class="label">开始日期</span>
+              <input type="date" id="history-filter-date-from" />
+            </label>
+            <label class="field field-compact">
+              <span class="label">结束日期</span>
+              <input type="date" id="history-filter-date-to" />
+            </label>
+            <label class="field field-compact">
+              <span class="label">班次</span>
+              <select id="history-filter-shift">
+                <option value="">全部</option>
+                <option value="早班">早班</option>
+                <option value="晚班">晚班</option>
+                <option value="全天">全天</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-secondary" id="btn-filter-reset">重置</button>
+              <button type="button" class="btn btn-primary" id="btn-filter-search">查询</button>
+            </div>
+          </div>
+
+          <div class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>班次</th>
+                  <th>盘点人</th>
+                  <th>复核人</th>
+                  <th>总数</th>
+                  <th>提交时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="history-list"></tbody>
+            </table>
+          </div>
+          <p class="empty-hint" id="history-empty">暂无历史记录</p>
+        </article>
+
+        <article class="card admin-detail hidden" id="history-detail">
+          <div class="card-header-row">
+            <h2 class="card-title">盘点详情</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-close-detail">关闭</button>
+          </div>
+          <div id="detail-content" class="detail-content"></div>
+          <div class="detail-actions">
+            <button type="button" class="btn btn-primary" id="btn-detail-excel">导出 Excel</button>
+            <button type="button" class="btn btn-secondary" id="btn-detail-png">下载长图</button>
+            <button type="button" class="btn btn-secondary" id="btn-detail-open">在盘点页打开</button>
+            <button type="button" class="btn btn-danger hidden" id="btn-request-edit">申请修改（需填原因）</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
